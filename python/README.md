@@ -8,7 +8,7 @@ A numba port of `minel_ppg.m`. It returns exactly the same beats as the MATLAB a
 pip install "git+https://github.com/titusnkumara/MinEl_PPG.git#subdirectory=python"
 ```
 
-Requires Python 3.9+, NumPy and numba. Add `[data]` (SciPy) to load the benchmark databases.
+Requires Python 3.10+, NumPy and numba. Add `[data]` (SciPy) to load the benchmark databases.
 
 ## Use
 
