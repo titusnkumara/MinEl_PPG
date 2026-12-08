@@ -39,6 +39,12 @@ beats = minel_ppg(ppg, fs)    # 0-based sample indices (MATLAB index - 1)
 
 A C version with the same output is in `c/`: `minel_ppg(ppg, n, fs, beats)` uses the 30 Hz default, and `minel_ppg_fs(ppg, n, fs, fs_min, beats)` takes the floor as an argument.
 
+## Python benchmark
+
+![Median F1 and speed-up of MinEl_PPG against MSPTDfast and pyPPG on seven databases](python/benchmarks/results/benchmark.png)
+
+The Python port against MSPTDfast (ppg-beats chain and without pre-filter) and pyPPG on all 1,802 recordings of the seven databases, 16 worker processes, shortest of three runs. MinEl_PPG has the highest median F1 on six of seven databases and is 43 times faster than the ppg-beats MSPTDfast chain and 306 times faster than pyPPG. Method, table and the command to reproduce are in `python/README.md`.
+
 ## Reproduce the paper
 
 ```

@@ -1,0 +1,10 @@
+Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.31 | x86_64 | cpu_count 16 | workers 16 | repeats 3
+Python 3.10.22
+numpy 1.26.4
+scipy 1.13.1
+numba 0.60.0
+minel-ppg 1.0.0
+msptd-pb 1.0.0
+pyPPG 1.0.73
+neurokit2 0.2.12
+tenhz 2.4.0

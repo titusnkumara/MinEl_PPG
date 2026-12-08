@@ -40,6 +40,45 @@ python -m minel_ppg.download data && MINEL_DATA=data pytest -s python/tests/test
 
 On a 10-hour synthetic recording, the Python port runs at about 260,000 times real time, within about 10% of the C port. On the seven benchmark databases it ran at 280,000 (PPG-DaLiA) to 620,000 (CapnoBase) times real time on a 4-core Linux machine. Timings depend on the machine. `python tests/bench.py` times synthetic signals; `python tests/run_databases.py data` times every benchmark database.
 
+## Benchmark
+
+![Median F1 and speed-up of MinEl_PPG against other PPG beat detectors on seven databases](benchmarks/results/benchmark.png)
+
+All 1,802 recordings of the seven databases (138 hours), each processed whole. Panel a shows median F1 with interquartile range (one value per patient on the held-out MIMIC PERform Large Testing set, one per recording elsewhere). Panel b shows how many times faster MinEl_PPG ran than each other detector (wall clock, log scale).
+
+| Database | MinEl_PPG | MSPTDfast (ppg-beats chain) | MSPTDfast (no pre-filter) | pyPPG (PPGdet) |
+|---|---|---|---|---|
+| MIMIC Large Testing (held out) | **0.948** | 0.934 | 0.870 | 0.832 |
+| MIMIC Testing | **0.916** | 0.900 | 0.785 | 0.658 |
+| MIMIC Training | **0.924** | 0.914 | 0.782 | 0.665 |
+| MIMIC AF | 0.826 | **0.841** | 0.613 | 0.772 |
+| BIDMC | **0.987** | 0.984 | 0.773 | 0.973 |
+| CapnoBase | **0.999** | 0.998 | 0.719 | 0.992 |
+| PPG-DaLiA | **0.615** | 0.610 | 0.603 | 0.514 |
+| Wall clock, all databases | **0.26 s** | 11.08 s | 0.29 s | 79.46 s |
+| MinEl_PPG speed-up | | 43x | 1.1x | 306x |
+
+MinEl_PPG has the highest median F1 on six of the seven databases and is 43 times faster than the MSPTDfast chain that comes closest in accuracy. MSPTDfast without its pre-filter runs at about the same speed but loses 0.08–0.28 F1 on most databases. On all databases together MinEl_PPG ran at about 1.9 million times real time.
+
+How it was measured:
+
+- **Detectors.** MinEl_PPG is this package. MSPTDfast (ppg-beats chain) is `msptd-pb` (in `msptd_pb/`), a numba port of ppg-beats' `detect_ppg_beats(..., 'MSPTDfastv2')` with its default pre-filter, checked to give identical beats to the C port on all 1,802 recordings. MSPTDfast (no pre-filter) is the same detector on the raw signal. pyPPG is pyPPG 1.0.73: its `Preprocess` filter followed by `FpCollection.get_peak_onset` with the PPGdet algorithm.
+- **References.** Pan–Tompkins R peaks on the simultaneous ECG (neurokit2 0.2.12, `pantompkins1985`) for the MIMIC and BIDMC databases, the expert beat annotations for CapnoBase and the provided R peaks for PPG-DaLiA. A detected beat counts as correct within 150 ms of a reference beat after removing the pulse-arrival delay (median over a sliding window), as in `benchmark/metrics.m`. Scoring the MIMIC and BIDMC recordings against two other ECG detectors (MinEl and TiTen from [tenhz-qrs](https://github.com/titusnkumara/tenhz-qrs)) changes the medians by up to 0.03 and does not change the ranking; those scores are in `summary.csv`.
+- **Timing.** WSL2 on a 16-thread x86-64 machine, 16 worker processes, each detector run three times over every database; the shortest wall-clock time of the three runs is reported, from first recording sent to last result returned. Workers are compiled and warmed at every sampling rate before timing. `results/environment.txt` lists the package versions.
+
+To reproduce (Linux or WSL; uses a separate environment because pyPPG needs NumPy 1.x):
+
+```bash
+python -m venv bench && . bench/bin/activate
+pip install -r python/benchmarks/requirements.txt
+pip install --no-deps pyPPG==1.0.73
+pip install -e python -e python/msptd_pb
+python -m minel_ppg.download data
+python python/benchmarks/compare.py --data data --out results --workers 16 --repeats 3
+```
+
+`compare.py` writes per-recording scores (`results.csv`), the summary (`summary.csv`, `summary.md`) and the figure; `python python/benchmarks/plot.py results` redraws the figure. Timings depend on the machine.
+
 ## Data
 
 `python -m minel_ppg.download [folder] [--only capnobase bidmc ...]` fetches the seven databases from Zenodo ([10.5281/zenodo.23721153](https://doi.org/10.5281/zenodo.23721153)) into the same layout as `download_data.m`. It checks each file's MD5, resumes interrupted downloads and unzips PPG-DaLiA. `minel_ppg.databases.load_ppg(db, folder)` yields each recording's PPG and sampling rate.
