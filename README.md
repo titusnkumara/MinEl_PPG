@@ -26,6 +26,17 @@ The input is reduced by keeping every D-th sample, where D is the largest intege
 beats = minel_ppg(ppg, fs, struct('fs_min', 100));   % floor in Hz, at least 30
 ```
 
+A Python version with the same output is in `python/` (numba; see `python/README.md`):
+
+```bash
+pip install "git+https://github.com/titusnkumara/MinEl_PPG.git#subdirectory=python"
+```
+
+```python
+from minel_ppg import minel_ppg
+beats = minel_ppg(ppg, fs)    # 0-based sample indices (MATLAB index - 1)
+```
+
 A C version with the same output is in `c/`: `minel_ppg(ppg, n, fs, beats)` uses the 30 Hz default, and `minel_ppg_fs(ppg, n, fs, fs_min, beats)` takes the floor as an argument.
 
 ## Reproduce the paper
@@ -44,8 +55,10 @@ MinEl_PPG/
 │   ├── comparators.m     MSPTDfast with the ppg-beats processing chain (pre-filter, tidying, mid-amplitude fiducial)
 │   ├── metrics.m         matching, alignment, F1, heart rate and HRV
 │   └── run_statistics.m  every statistical analysis in the paper
-└── c/                    C ports of both detectors, verified against the MATLAB code, and the
-                          whole-machine throughput benchmark (see c/README.md)
+├── c/                    C ports of both detectors, verified against the MATLAB code, and the
+│                         whole-machine throughput benchmark (see c/README.md)
+└── python/               Python (numba) port of the detector, verified against the C port,
+                          with a Zenodo downloader (see python/README.md)
 ```
 
 1. **Requirements.** MATLAB R2024b, Signal Processing Toolbox, Statistics and Machine Learning Toolbox, and the [ppg-beats toolbox](https://github.com/peterhcharlton/ppg-beats) version 2 on the MATLAB path (it provides MSPTDfast). For the C benchmarks: gcc or clang (C11) and POSIX threads.

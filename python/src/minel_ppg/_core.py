@@ -37,8 +37,21 @@ def _cround(x):
 
 @njit(cache=True)
 def _median(x, a, n):
-    """MATLAB median of x[a:a+n] (mean of the middle two when n is even)."""
-    s = np.sort(x[a:a + n])
+    """MATLAB median of x[a:a+n] (mean of the middle two when n is even).
+    Small windows (the RR and amplitude histories, at most 30 values) are
+    insertion-sorted in a stack buffer, as in the C code; the sorted values,
+    and so the median, are the same as with a full sort."""
+    if n <= 32:
+        s = np.empty(32)
+        for i in range(n):
+            v = x[a + i]
+            j = i - 1
+            while j >= 0 and s[j] > v:
+                s[j + 1] = s[j]
+                j -= 1
+            s[j + 1] = v
+    else:
+        s = np.sort(x[a:a + n])
     if n % 2 == 1:
         return s[n // 2]
     return (s[n // 2 - 1] + s[n // 2]) / 2.0
