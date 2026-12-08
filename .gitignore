@@ -1,5 +1,6 @@
 # ---------- C build output ----------
 *.o
+*.d
 *.a
 *.so
 *.dylib

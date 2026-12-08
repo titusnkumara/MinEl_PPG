@@ -13,6 +13,7 @@ Compiled ports of both detectors, for timing outside MATLAB.
 | `run_detector.c` | applies either detector to a binary signal file (used for verification) |
 | `throughput.c` | whole-machine throughput: all recordings, all cores |
 | `run_throughput.m` | packs the paper's databases and runs `throughput` from MATLAB |
+| `run_throughput.sh`, `make_packs.py` | the same without MATLAB (Python packs the databases) |
 | `compare_with_matlab.m` | runs the C detectors on real recordings from MATLAB and compares their beats with the MATLAB code |
 
 ## Input
@@ -83,8 +84,29 @@ what it means in people (one person produces one second of PPG per second, so a 
 factor of R means R people monitored in real time), the time to process one day of PPG from a
 million people, and person-years processed per hour.
 
+Without MATLAB (Linux, macOS or WSL; needs Python with NumPy and SciPy):
+
+```bash
+make
+python -m minel_ppg.download data          # or reuse the folder from download_data.m
+./run_throughput.sh data 1,2,4,8,16        # thread counts; default: all cores
+```
+
+`run_throughput.sh` packs all seven databases once (`make_packs.py`, cached in
+`~/.cache/minel_ppg_bench/packs`; set `PACKS` to change) and runs every detector over all
+1,802 recordings together, keeping the fastest of `REPS` passes (default 5).
+
+| Detector (16 threads, x86-64 desktop, WSL2, best of 5) | Wall clock | Real-time factor | MinEl_PPG speed-up |
+| --- | --- | --- | --- |
+| MinEl_PPG | 0.105 s | 4.7 million | |
+| MSPTDfast as run by ppg-beats (`msptd_pb`) | 5.22 s | 95,000 | 50x |
+| MSPTDfast without pre-filter (`msptd`) | 0.116 s | 4.3 million | 1.1x |
+| MSPTDfast after MinEl_PPG's band-pass (`msptd_bp`) | 0.152 s | 3.3 million | 1.45x |
+
+All 138 h of PPG in the seven databases; timings depend on the machine.
+
 From a terminal: `REPS=3 ./throughput minel 1,2,4,8,10 out.bin pack1.bin [pack2.bin ...]`
-(detectors: `minel`, `msptd_pb`, `msptd`). On Apple silicon the threads request the
+(detectors: `minel`, `msptd_pb`, `msptd`, `msptd_bp`). On Apple silicon the threads request the
 user-initiated quality of service, which places them on performance cores first; the M1 Max
 has 8 performance and 2 efficiency cores, so expect sublinear scaling from 8 to 10 threads.
 The timing covers detection with signals in memory, not file reading.

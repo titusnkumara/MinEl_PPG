@@ -38,7 +38,7 @@ python -m minel_ppg.download data && MINEL_DATA=data pytest -s python/tests/test
 
 ## Speed
 
-On a 10-hour synthetic recording, the Python port runs at about 260,000 times real time, within about 10% of the C port. On the seven benchmark databases it ran at 280,000 (PPG-DaLiA) to 620,000 (CapnoBase) times real time on a 4-core Linux machine. Timings depend on the machine. `python tests/bench.py` times synthetic signals; `python tests/run_databases.py data` times every benchmark database.
+On a 10-hour synthetic recording, the Python port runs at about 260,000 times real time, within about 10% of the C port. On the seven benchmark databases it ran at 280,000 (PPG-DaLiA) to 620,000 (CapnoBase) times real time on a 4-core Linux machine. Timings depend on the machine. `python tests/bench.py` times synthetic signals; `python tests/run_databases.py data` times every benchmark database. For the compiled C port on all cores, without MATLAB, see `c/run_throughput.sh` (`c/README.md`): 4.7 million times real time on 16 threads.
 
 ## Benchmark
 
