@@ -12,7 +12,7 @@ import numpy as np
 
 from minel_ppg import minel_ppg
 
-from test_against_c import synth_ppg
+from synth import synth_ppg
 
 
 def long_signal(fs, hours):
