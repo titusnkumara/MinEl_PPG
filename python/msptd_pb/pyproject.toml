@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msptd-pb"
+version = "1.0.0"
+description = "MSPTDfast v2 PPG beat detection as the ppg-beats benchmark runs it (numba port)"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "numba>=0.56"]
+keywords = ["photoplethysmography", "PPG", "beat detection", "MSPTDfast", "ppg-beats"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/titusnkumara/MinEl_PPG"
+ppg-beats = "https://github.com/peterhcharlton/ppg-beats"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

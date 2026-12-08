@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minel-ppg"
+version = "1.0.0"
+description = "Fast, accurate PPG beat detection from sparse extremum coding (numba port of minel_ppg.m)"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "numba>=0.56"]
+keywords = ["photoplethysmography", "PPG", "beat detection", "heart rate", "HRV"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.optional-dependencies]
+data = ["scipy>=1.8"]
+test = ["pytest", "scipy>=1.8"]
+
+[project.urls]
+Repository = "https://github.com/titusnkumara/MinEl_PPG"
+
+[project.scripts]
+minel-ppg-download = "minel_ppg.download:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

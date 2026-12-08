@@ -1,0 +1,40 @@
+name: Python port
+
+on:
+  push:
+    paths: ["python/**", "c/**", ".github/workflows/python.yml"]
+  pull_request:
+    paths: ["python/**", "c/**", ".github/workflows/python.yml"]
+  workflow_dispatch:
+
+jobs:
+  equivalence:
+    # The Python port must return exactly the beats of the C port (which
+    # matches minel_ppg.m) on synthetic signals and on every recording of
+    # the seven benchmark databases.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build the C port
+        run: make -C c run_detector
+      - name: Install
+        run: pip install -e "python[test]"
+      - name: Synthetic signals
+        run: pytest -q python/tests/test_against_c.py
+      - name: Cache databases
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: zenodo-23721153
+      - name: Download databases (Zenodo 10.5281/zenodo.23721153)
+        run: python -m minel_ppg.download data
+      - name: Every recording of the seven databases
+        env:
+          MINEL_DATA: data
+        run: pytest -q -s python/tests/test_databases.py
