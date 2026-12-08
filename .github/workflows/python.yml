@@ -12,21 +12,22 @@ jobs:
     # The Python port must return exactly the beats of the C port (which
     # matches minel_ppg.m) on synthetic signals and on every recording of
     # the seven benchmark databases.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.10", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Build the C port
         run: make -C c run_detector
       - name: Install
-        run: pip install -e "python[test]"
+        run: pip install -e "python[test]" -e python/msptd_pb
       - name: Synthetic signals
-        run: pytest -q python/tests/test_against_c.py
+        run: pytest -q python/tests/test_against_c.py python/msptd_pb/tests/test_msptd_against_c.py
       - name: Cache databases
         uses: actions/cache@v4
         with:
@@ -37,4 +38,4 @@ jobs:
       - name: Every recording of the seven databases
         env:
           MINEL_DATA: data
-        run: pytest -q -s python/tests/test_databases.py
+        run: pytest -q -s python/tests/test_databases.py python/msptd_pb/tests/test_msptd_databases.py

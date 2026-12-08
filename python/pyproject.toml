@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Fast, accurate PPG beat detection from sparse extremum coding (numba port of minel_ppg.m)"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy>=1.22", "numba>=0.56"]
 keywords = ["photoplethysmography", "PPG", "beat detection", "heart rate", "HRV"]
 classifiers = [
