@@ -1,0 +1,14 @@
+# Benchmark environment (python/benchmarks/compare.py). pyPPG 1.0.73 needs
+# NumPy 1.x, so the whole benchmark runs on NumPy 1.26. Install with:
+#   pip install -r python/benchmarks/requirements.txt
+#   pip install --no-deps pyPPG==1.0.73     # its own pins (numpy 1.23, scipy 1.9, ...) are too old
+#   pip install -e python -e python/msptd_pb
+numpy==1.26.4
+scipy==1.13.1
+numba==0.60.0
+pandas>=2.0
+dotmap
+wfdb
+neurokit2==0.2.12
+matplotlib
+tenhz @ https://github.com/titusnkumara/tenhz-qrs/archive/refs/heads/main.zip
